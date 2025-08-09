@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
-from services.pdf_loader import extract_text_from_pdf
+from services.file_loader import extract_text_from_file
 from services.chunker import chunk_text
 from services.pinecone_manager import index_chunks, query_chunks, check_if_indexed
 from services.llm_answerer import generate_answer
@@ -20,7 +20,7 @@ async def run_submission(payload: QueryRequest):
         is_indexed = await run_in_threadpool(check_if_indexed, namespace)
         if not is_indexed:
             print(f"Indexing document for namespace: {namespace}", flush=True)
-            text = await run_in_threadpool(extract_text_from_pdf, document_url)
+            text = await run_in_threadpool(extract_text_from_file, document_url)
             chunks = await run_in_threadpool(chunk_text, text)
             await run_in_threadpool(index_chunks, chunks, namespace)
             print("Indexing complete.", flush=True)
